@@ -1,0 +1,950 @@
+/* ==========================================================================
+   Abishith Reddy portfolio — Round 4 "final polish"
+   Loaded after assets/index-CLJlWOw8.css. All Round 4 additions live here.
+   ========================================================================== */
+
+:root {
+  /* Palette (unchanged from the build) */
+  --pv-ivory: #fff0dc;
+  --pv-burgundy: #2a0c17;
+  --pv-burgundy-deep: #100409;
+  --pv-rose: #c5859a;
+  --pv-rose-soft: #e9c3cd;
+
+  /* Lines + muted text (solid enough for readable contrast on burgundy) */
+  --pv-line: rgba(255, 240, 220, 0.24);
+  --pv-line-soft: rgba(255, 240, 220, 0.14);
+  --pv-text: #fff0dc;
+  --pv-text-muted: rgba(255, 240, 220, 0.82);
+  --pv-text-soft: #e9c3cd;
+
+  /* Shared motion tokens — mirrored in assets/polish.js (MOTION) */
+  --pv-ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);      /* ~ GSAP power3.out */
+  --pv-ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);   /* ~ GSAP power4.out */
+  --pv-ease-in-out: cubic-bezier(0.86, 0, 0.07, 1);       /* ~ GSAP power4.inOut */
+  --pv-dur-fast: 0.3s;
+  --pv-dur-base: 0.6s;
+  --pv-dur-slow: 0.9s;
+
+  /* Layout */
+  --pv-pad-x: clamp(20px, 3.4vw, 48px);
+  --pv-content-max: 1280px;
+  --pv-gutter: max(var(--pv-pad-x), calc((100vw - var(--pv-content-max)) / 2 + var(--pv-pad-x)));
+}
+
+/* ==========================================================================
+   ITEM 1 — Project view (full-screen case study)
+   Reuses .case-study-side-bar (scroll container + dialog) so existing
+   hooks/tests keep working. New structure lives inside .pv-bar / .pv-content.
+   ========================================================================== */
+
+.case-study-side-bar {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  left: 0 !important;
+  top: 0 !important;
+  padding: 0 !important;
+  background: var(--pv-burgundy) !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pv-rose) var(--pv-burgundy);
+  -webkit-overflow-scrolling: touch;
+  outline: none;
+}
+
+.case-study-side-bar .image-bg-hero {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.5;
+  filter: blur(28px) brightness(0.55) saturate(1.05);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+.case-study-side-bar .image-bg-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- top bar: counter + Next Project + Close (sticky, always reachable) --- */
+.pv-bar {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px var(--pv-gutter);
+  background: linear-gradient(180deg, rgba(42, 12, 23, 0.97) 0%, rgba(42, 12, 23, 0.88) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--pv-line-soft);
+}
+
+.pv-progress {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--pv-text);
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1;
+}
+
+.pv-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pv-text-soft);
+}
+
+.pv-count-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-count {
+  font-family: "ruthie", Georgia, serif;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--pv-text);
+}
+
+.pv-total {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--pv-text-soft);
+}
+
+.pv-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Shared button recipe for the two project-view actions */
+.case-study-side-bar .pv-btn {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  overflow: visible;
+  border: 1px solid var(--pv-line);
+  border-radius: 999px;
+  background: rgba(255, 240, 220, 0.06);
+  color: var(--pv-text);
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--pv-dur-fast) var(--pv-ease-out),
+    border-color var(--pv-dur-fast) var(--pv-ease-out),
+    color var(--pv-dur-fast) var(--pv-ease-out),
+    transform var(--pv-dur-fast) var(--pv-ease-out);
+}
+
+.case-study-side-bar .pv-btn:hover {
+  background: var(--pv-ivory);
+  border-color: var(--pv-ivory);
+  color: #1b0710;
+}
+
+.case-study-side-bar .pv-btn:active {
+  transform: scale(0.97);
+}
+
+.case-study-side-bar .pv-btn:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: 3px;
+}
+
+.case-study-side-bar .pv-btn--close {
+  background: var(--pv-ivory);
+  border-color: var(--pv-ivory);
+  color: #1b0710;
+}
+
+.case-study-side-bar .pv-btn--close:hover {
+  background: var(--pv-rose-soft);
+  border-color: var(--pv-rose-soft);
+  color: #1b0710;
+}
+
+.pv-btn-icon {
+  flex: none;
+  display: block;
+}
+
+.next-project-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--pv-text-soft);
+  transition: color var(--pv-dur-fast) var(--pv-ease-out);
+}
+
+.case-study-side-bar .pv-btn:hover .next-project-name {
+  color: #5a2433;
+}
+
+/* --- content column --- */
+.pv-content {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: calc(var(--pv-content-max) + 2 * var(--pv-pad-x));
+  margin: 0 auto;
+  padding: 0 var(--pv-pad-x) clamp(64px, 8vw, 112px);
+}
+
+.case-study-side-bar .pv-content .image-hero-side {
+  display: block;
+  width: 100%;
+  height: clamp(340px, 72vh, 700px);
+  margin: clamp(18px, 2.2vw, 30px) 0 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1b0710;
+}
+
+.case-study-side-bar .image-hero-side img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  will-change: transform, clip-path;
+}
+
+.pv-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 72px);
+  margin-top: clamp(24px, 3vw, 44px);
+}
+
+.pv-intro-main {
+  min-width: 0;
+}
+
+.pv-intro-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.case-study-side-bar .sidebar-date {
+  margin: 0 0 14px;
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-text-soft);
+}
+
+.case-study-side-bar .sidebar-h1 {
+  margin: 0 0 20px;
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(34px, 4.5vw, 66px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--pv-text);
+  text-wrap: balance;
+  will-change: transform, opacity;
+}
+
+.case-study-side-bar .sidebar-p {
+  max-width: 62ch;
+  margin: 0;
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(15px, 1.2vw, 17.5px);
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--pv-text-muted);
+  will-change: transform, opacity;
+}
+
+/* tags */
+.case-study-side-bar .project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.case-study-side-bar .project-tags span {
+  padding: 8px 14px;
+  border: 1px solid var(--pv-line);
+  border-radius: 999px;
+  background: rgba(255, 240, 220, 0.05);
+  color: var(--pv-text);
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--pv-dur-fast) var(--pv-ease-out),
+    color var(--pv-dur-fast) var(--pv-ease-out),
+    border-color var(--pv-dur-fast) var(--pv-ease-out);
+}
+
+.case-study-side-bar .project-tags span:hover {
+  background: var(--pv-ivory);
+  border-color: var(--pv-ivory);
+  color: #1b0710;
+}
+
+/* contribution */
+.case-study-side-bar .project-role {
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--pv-line-soft);
+}
+
+.case-study-side-bar .section-heading {
+  margin-bottom: 14px;
+}
+
+.case-study-side-bar .section-heading span {
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pv-text-soft);
+}
+
+.case-study-side-bar .role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 0;
+  list-style: none;
+}
+
+.case-study-side-bar .role-list li {
+  position: relative;
+  margin: 0 !important;
+  padding-left: 22px;
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: rgba(255, 240, 220, 0.92);
+}
+
+.case-study-side-bar .role-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 11px;
+  height: 11px;
+  transform: none;
+  background: url("data:image/svg+xml,%3csvg%20width='21'%20height='22'%20viewBox='0%200%2021%2022'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M0%2011.8077V10.1923H9.69231V0.5H11.3077V10.1923H21V11.8077H11.3077V21.5H9.69231V11.8077H0Z'%20fill='%23FFF0DC'/%3e%3c/svg%3e") center / contain no-repeat;
+}
+
+/* gallery — Item 2: horizontal drag / swipe track with gentle parallax */
+.case-study-side-bar .gallery-section {
+  margin-top: clamp(40px, 5.5vw, 76px);
+}
+
+.pv-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--pv-line-soft);
+}
+
+.case-study-side-bar .gallery-section h3 {
+  margin: 0;
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--pv-text);
+}
+
+.pv-gallery-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pv-gallery-hint {
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-text-soft);
+  white-space: nowrap;
+}
+
+.pv-hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pv-hint-desktop { display: none; }
+  .pv-hint-touch { display: inline; }
+}
+
+.pv-gallery-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pv-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--pv-line);
+  border-radius: 50%;
+  background: rgba(255, 240, 220, 0.05);
+  color: var(--pv-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--pv-dur-fast) var(--pv-ease-out),
+    border-color var(--pv-dur-fast) var(--pv-ease-out),
+    color var(--pv-dur-fast) var(--pv-ease-out),
+    opacity var(--pv-dur-fast) var(--pv-ease-out),
+    transform var(--pv-dur-fast) var(--pv-ease-out);
+}
+
+.pv-arrow:hover:not(:disabled) {
+  background: var(--pv-ivory);
+  border-color: var(--pv-ivory);
+  color: #1b0710;
+}
+
+.pv-arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.pv-arrow:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: 3px;
+}
+
+.pv-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The track bleeds to the content-box edge so the next card peeks in. */
+.case-study-side-bar .gallery-grid {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  margin: 0 calc(var(--pv-pad-x) * -1);
+  padding: 6px var(--pv-pad-x) 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--pv-pad-x);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  outline: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.case-study-side-bar .gallery-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.case-study-side-bar .gallery-grid.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.case-study-side-bar .gallery-grid:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.case-study-side-bar .gallery-item {
+  position: relative;
+  flex: 0 0 min(62%, 760px);
+  height: clamp(240px, 30vw, 440px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1b0710;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* 108% wide image gives the parallax translate room without exposing edges */
+.case-study-side-bar .gallery-item img {
+  display: block;
+  width: 108%;
+  max-width: none;
+  height: 100%;
+  margin-left: -4%;
+  object-fit: cover;
+  transition: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.case-study-side-bar .gallery-item:hover img {
+  transform: none;
+}
+
+.pv-gallery-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pv-gallery-rail {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  overflow: hidden;
+  background: var(--pv-line-soft);
+}
+
+.pv-gallery-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--pv-ivory);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 0.45s var(--pv-ease-out);
+}
+
+.pv-gallery-index {
+  font-family: "regular-font", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--pv-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- transition layers (created on demand by polish.js) --- */
+.pv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2300;
+  background: var(--pv-burgundy-deep);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pv-fly {
+  position: fixed;
+  z-index: 2400;
+  overflow: hidden;
+  background: #1b0710;
+  pointer-events: none;
+  will-change: left, top, width, height, opacity;
+}
+
+.pv-fly img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- tablet / mobile layout --- */
+@media (max-width: 900px) {
+  .pv-intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .pv-label {
+    display: none;
+  }
+
+  .next-project-name {
+    display: none;
+  }
+
+  .case-study-side-bar .pv-content .image-hero-side {
+    height: min(56vh, 128vw);
+    min-height: 280px;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 800px) {
+  .case-study-side-bar .image-bg-hero {
+    opacity: 0.45;
+    filter: blur(8px) brightness(0.5) !important;
+  }
+
+  .pv-bar {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+
+  .pv-count {
+    font-size: 20px;
+  }
+
+  .pv-actions {
+    gap: 8px;
+  }
+
+  .case-study-side-bar .pv-btn {
+    height: 40px;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .case-study-side-bar .sidebar-h1 {
+    font-size: clamp(30px, 8.6vw, 44px);
+    margin-bottom: 16px;
+  }
+
+  .case-study-side-bar .sidebar-p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .case-study-side-bar .sidebar-date {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+
+  .case-study-side-bar .project-tags {
+    gap: 6px;
+  }
+
+  .case-study-side-bar .project-tags span {
+    padding: 7px 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .case-study-side-bar .role-list li {
+    font-size: 14px;
+  }
+
+  .pv-gallery-tools {
+    gap: 10px;
+  }
+
+  .pv-gallery-hint {
+    display: none;
+  }
+
+  .pv-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pv-section-head {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+
+  .case-study-side-bar .gallery-grid {
+    gap: 14px;
+    padding-top: 4px;
+    padding-bottom: 10px;
+  }
+
+  .case-study-side-bar .gallery-item {
+    flex-basis: min(90%, 560px);
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  .case-study-side-bar .gallery-item img {
+    width: 106%;
+    margin-left: -3%;
+  }
+
+  .pv-gallery-foot {
+    margin-top: 8px;
+  }
+}
+
+/* ==========================================================================
+   ITEM 3 — Typography, spacing & alignment normalization
+   Every transition added in this file uses the --pv-ease-* / --pv-dur-* tokens
+   above; they mirror the motion language of the build (power3.out for soft
+   reveals, power4.inOut for full-screen/clip transitions, 0.3s fast / 0.6s base
+   / 0.9s slow) so hovers, arrows and buttons feel consistent.
+   ========================================================================== */
+
+/* Hero intro copy: 13.2px -> 15px on desktop for comfortable reading */
+.hero-section-home .para-introduce-hero {
+  font-size: 15px;
+  line-height: 1.38;
+}
+
+/* Online chip in the floating "Let's Connect" CTA (was 9.1–9.6px) */
+.cta-connect .live {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* Contact panel: border-box keeps the side padding symmetric on phones so the
+   heading, fields and textarea share the same left/right edge (they used to
+   run 16px past the right edge of the viewport). */
+.modal-contact-us {
+  box-sizing: border-box;
+}
+
+.modal-contact-us form input,
+.modal-contact-us form textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Project view labels: 11px minimum for tags/counter text */
+.case-study-side-bar .project-tags span {
+  font-size: 11px;
+}
+
+@media (max-width: 800px) {
+  /* --- Hero micro-copy: was 10.7px (intro) and 9.75px (roles) ------------ */
+  .hero-section-home .para-introduce-hero {
+    top: 61.5%;
+    left: 5%;
+    max-width: 178px;
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+
+  .hero-section-home .expertise-text {
+    top: 69%;
+    right: 5%;
+    font-size: 10.5px;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+  }
+
+  /* Fixed bottom ledger labels (TENSION / IMMERSION / IMPACT): 9.75px -> 11px */
+  .fixed-bar-ledger {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Floating CTA title: 13.65px -> 15px */
+  .cta-connect .live-2 {
+    font-size: 15px;
+  }
+
+  /* --- Contact panel (mobile): symmetric 20px gutters, close button aligned */
+  .modal-contact-us {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .modal-contact-us .close-sidebar-contact {
+    left: auto !important;
+    right: 16px;
+    top: 58px;
+    transform: none !important;
+  }
+
+  /* --- Body copy that was set tighter than it reads ---------------------- */
+  .para-for-stepss {
+    line-height: 1.42;
+  }
+
+  .blog-para {
+    line-height: 1.45;
+  }
+
+  .split-panel p {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  /* --- Facts: the right-hand paragraph column was only 104px wide, so words
+     like "certifications" (124px) ran past the viewport and were clipped. */
+  .facts-box p.para-facts {
+    width: 44%;
+  }
+}
+
+/* ==========================================================================
+   ITEM 5 — Accessibility: keyboard focus, readable targets, reduced motion
+   ========================================================================== */
+
+/* Keyboard-only focus ring (ivory on burgundy, 2px + offset = clearly visible) */
+:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: 4px;
+}
+
+/* Large card-style targets get a slightly bolder ring so it reads against art */
+.step:focus-visible,
+.card-1:focus-visible {
+  outline: 3px solid var(--pv-ivory);
+  outline-offset: 6px;
+}
+
+/* Inline / icon controls where a tight ring fits better */
+.cta-connect:focus-visible,
+.cta-footer:focus-visible,
+.menu-2-bar:focus-visible,
+.close-sidebar-blog:focus-visible,
+.close-sidebar-contact:focus-visible,
+.pv-arrow:focus-visible,
+.gallery-grid:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: 5px;
+}
+
+/* Dialog containers receive programmatic focus when they open; the ring
+   belongs on the controls inside, not around the whole panel. */
+.case-study-side-bar:focus,
+.case-study-side-bar:focus-visible,
+.modal-contact-us:focus,
+.modal-contact-us:focus-visible,
+.modal-blogs:focus,
+.modal-blogs:focus-visible,
+.navigation-menu:focus,
+.navigation-menu:focus-visible {
+  outline: none;
+}
+
+.modal-contact-us input:focus-visible,
+.modal-contact-us textarea:focus-visible {
+  outline: 2px solid var(--pv-ivory);
+  outline-offset: 3px;
+}
+
+/* Keep the custom cursor / ghost "VIEW" chip out of hit-testing and assistive tech */
+.custom-cursor,
+.circle-follow-view {
+  pointer-events: none;
+}
+
+/* ---- Reduced motion ---------------------------------------------------- */
+/* Stops the decorative CSS loops (gradient drift, blinking dot, ring spin,
+   sound-wave bars, preloader noise) and makes any remaining CSS transition
+   instant. JS motion (project-view fly transition, gallery parallax, Lenis
+   smoothing) switches off in assets/polish.js when this media query matches. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Blog / journal hidden --------------------------------------------- */
+/* The journal section and its preview modal are kept in the DOM (the site
+   bundle binds scroll/click handlers to them at start-up) but are never
+   shown. Their navigation links were removed from index.html, so nothing
+   on the page points to #blog any more. */
+#blog,
+.blog-section,
+.modal-blogs {
+  display: none !important;
+}
+
+/* ---- Script lettering clipping fix -------------------------------------- */
+/* The split service words (LEGACY, SOFTWARE, ENGINEERING) render in the
+   "ruthie" script font. Every letter is its own composited inline-block
+   (will-change + GSAP transforms), so the browser clips the glyph's ink to
+   the span's advance-width box and shears the swashes into flat vertical
+   edges. Pad each glyph box and cancel the padding with an equal negative
+   margin: the ink gets room while advance width, letter spacing, position
+   and the GSAP y/font-size percentage tweens keep working exactly as before. */
+.services-char,
+.word1 > span {
+  padding: 0.1em 0.5em;
+  margin: -0.1em -0.5em;
+}
+
+/* The word wrapper keeps its vertical reveal mask (incoming letters rise
+   from below, outgoing letters leave upward) but the horizontal clip is
+   widened by the same 0.5em so the last glyph's swash is not cut at the
+   wrapper's edge. */
+.word1 {
+  overflow: visible;
+  -webkit-clip-path: inset(0 -0.5em);
+  clip-path: inset(0 -0.5em);
+}
